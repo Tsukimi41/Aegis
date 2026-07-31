@@ -1,0 +1,149 @@
+name: Stoica
+options:
+  bundleIdPrefix: com.aegis.stoica
+  deploymentTarget:
+    iOS: "16.0"
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: 5.10
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 1.0.0
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+packages: {}
+targets:
+  StoicaCore:
+    type: framework
+    platform: iOS
+    sources: [Sources/StoicaCore]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aegis.stoica.core
+        SKIP_INSTALL: YES
+  Stoica:
+    type: application
+    platform: iOS
+    sources: [Sources/StoicaApp]
+    resources: [Resources/Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aegis.stoica
+    info:
+      path: Config/Stoica-Info.plist
+      properties:
+        CFBundleDisplayName: Stoica
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSCalendarsFullAccessUsageDescription: 予定を端末内で統合表示するためにカレンダーを読み取ります。
+        NSCalendarsUsageDescription: 予定を端末内で統合表示するためにカレンダーを読み取ります。
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [stoica]
+    entitlements:
+      path: Config/Stoica.entitlements
+    dependencies:
+      - target: StoicaCore
+      - target: StoicaDeviceActivityMonitor
+        embed: true
+      - target: StoicaDeviceActivityReport
+        embed: true
+      - target: StoicaShieldConfiguration
+        embed: true
+      - target: StoicaShieldAction
+        embed: true
+      - target: StoicaWidgets
+        embed: true
+  StoicaDeviceActivityMonitor:
+    type: app-extension
+    platform: iOS
+    sources: [Sources/Extensions/DeviceActivityMonitor]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aegis.stoica.device-activity-monitor
+    info:
+      path: Config/DeviceActivityMonitor-Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).DeviceActivityMonitorExtension
+    entitlements:
+      path: Config/Extensions.entitlements
+    dependencies: [{target: StoicaCore}]
+  StoicaDeviceActivityReport:
+    type: app-extension
+    platform: iOS
+    sources: [Sources/Extensions/DeviceActivityReport]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aegis.stoica.device-activity-report
+    info:
+      path: Config/DeviceActivityReport-Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivityui.report-extension
+    entitlements:
+      path: Config/Extensions.entitlements
+    dependencies: [{target: StoicaCore}]
+  StoicaShieldConfiguration:
+    type: app-extension
+    platform: iOS
+    sources: [Sources/Extensions/ShieldConfiguration]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aegis.stoica.shield-configuration
+    info:
+      path: Config/ShieldConfiguration-Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
+    entitlements:
+      path: Config/Extensions.entitlements
+    dependencies: [{target: StoicaCore}]
+  StoicaShieldAction:
+    type: app-extension
+    platform: iOS
+    sources: [Sources/Extensions/ShieldAction]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aegis.stoica.shield-action
+    info:
+      path: Config/ShieldAction-Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldActionExtension
+    entitlements:
+      path: Config/Extensions.entitlements
+    dependencies: [{target: StoicaCore}]
+  StoicaWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [Sources/Extensions/Widgets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aegis.stoica.widgets
+    info:
+      path: Config/Widgets-Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Config/Widget.entitlements
+    dependencies: [{target: StoicaCore}]
+  StoicaCoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests/StoicaCoreTests]
+    dependencies: [{target: StoicaCore}]
+schemes:
+  Stoica:
+    build:
+      targets:
+        Stoica: all
+        StoicaCoreTests: [test]
+    test:
+      targets: [StoicaCoreTests]
